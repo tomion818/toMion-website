@@ -10,3 +10,15 @@
 @media(max-width:600px){.about h2 br:nth-of-type(1){display:block}}
 
 .about h2 em{display:inline-block}@media(min-width:601px){.about h2{font-size:clamp(32px,5.5vw,76px)}.about-text .lead{font-size:clamp(20px,2vw,26px)}}
+
+/* Live and archive links */
+.live-list{list-style:none;padding:0;margin:0}
+.live-row{display:grid;grid-template-columns:105px minmax(0,1fr) auto;align-items:center;gap:25px;padding:19px 0;border-top:1px solid var(--line)}
+.live-row:last-child{border-bottom:1px solid var(--line)}
+.live-row time{color:var(--purple);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.live-row time small{font-size:10px;margin-left:7px;color:var(--muted)}
+.live-row h3{font-size:clamp(16px,2.3vw,23px);overflow-wrap:anywhere}
+.live-row p{font-size:12px;margin-top:6px;color:var(--muted)}
+.live-row .text-link{padding:10px 0;white-space:nowrap;letter-spacing:.05em}
+.video-kind{background:rgba(16,16,20,.86);padding:5px 8px;border-radius:3px}
+@media(max-width:600px){.live-row{grid-template-columns:66px minmax(0,1fr);gap:3px 12px;padding:16px 0}.live-row time{align-self:start;font-size:18px;grid-row:1/3}.live-row time small{margin-left:3px}.live-row .text-link{grid-column:2;justify-self:start;padding:8px 0}.live-row p{font-size:11px}}
