@@ -1,0 +1,267 @@
+/* Live dates, separated by performing name */
+.shows{position:relative}
+.tab-destination{position:absolute;top:0;left:0;width:1px;height:1px}
+.shows .section-head{margin-bottom:clamp(20px,2.1vw,39px)}
+.shows-tools,.show-tabs,.comics-hub,.show-tabs a,.peek-caption,.reader-top,.reader-all,.book-mast .wrap,.book-footer .wrap,.strip-tools,.pager,.series-link,.reader-actions,.reader-actions button,.show-action,.card-name,.group-day>div{display:flex;align-items:center}
+.shows-tools{justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff45}
+.show-tabs{gap:clamp(24px,2.8vw,56px)}
+.show-tabs a{position:relative;padding:13px 2px 18px;min-height:63px;gap:10px;line-height:1.2;font-size:clamp(17px,1.33vw,24px);font-weight:700;white-space:nowrap;color:#b5b8bf}
+.show-tabs a:first-child{font-size:clamp(21px,1.67vw,28px);letter-spacing:-.01em}
+.show-tabs a:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:4px;background:var(--red);transform:scaleX(0);transition:transform .18s}
+.show-tabs a:is(:hover,[aria-selected="true"]){color:white}
+.show-tabs a[aria-selected="true"]:after{transform:scaleX(1) skew(-16deg)}
+.today-mark{font:700 11px/1 var(--sans);color:#ff8070;border:1px solid #ff807091;border-radius:3px;padding:4px 5px;letter-spacing:.025em}
+.comics-hub{gap:10px;font-size:15px;color:#f4f3ee;padding-bottom:3px}
+.comics-hub .icon:first-child{width:21px;height:21px;color:#ff6754}
+.comics-hub .icon:last-child{transition:transform .2s}
+.comics-hub:hover .icon:last-child{transform:translateX(3px)}
+.live-pane .dates{border:0}
+.live-pane:focus{outline-offset:4px}
+.live-pane:focus:not(:focus-visible){outline:none}
+.live-pane .event{display:grid;grid-template-columns:clamp(118px,12vw,208px) minmax(0,1fr) clamp(205px,20vw,330px) minmax(125px,11vw);grid-template-areas:"date details comic visit";gap:clamp(16px,2.5vw,56px);padding:clamp(24px,2.15vw,40px) 0}
+.live-pane .event:not(.has-strip){grid-template-areas:"date details details visit"}
+.event-date{grid-area:date}
+.live-pane .event-date time{gap:7px 9px}
+.live-pane .event-date time strong{font-size:clamp(38px,3.5vw,60px)}
+.live-pane .event-date time small,.group-day small{font:700 15px/1 var(--display);letter-spacing:.07em;color:#bbbfc8}
+.group-day>div{gap:10px;margin-top:6px}
+.event-date .group-day time{display:flex;flex-direction:column;gap:5px;align-items:center}
+.group-day b{font:italic 800 clamp(24px,2.2vw,38px)/1 var(--display)}
+.group-day time span{font-size:11px}
+.billing{grid-area:details;line-break:strict}
+.as-artist{font:700 clamp(14px,1.1vw,18px)/1.35 var(--sans);color:#ff7465;margin-bottom:6px;letter-spacing:.025em}
+.live-pane .event h3{line-height:1.38;font-size:clamp(19px,1.67vw,29px);text-wrap:balance;overflow-wrap:anywhere}
+.live-pane .event p{margin-top:5px;color:#cecfd3;font-size:14px;line-height:1.61;text-wrap:pretty}
+.live-pane .event p+p{margin-top:1px}
+.live-pane .event-link{grid-area:visit;justify-self:end;white-space:nowrap;gap:9px;padding:0 15px}
+.live-pane .history{margin-top:12px}
+.live-pane .history .past{scroll-margin-top:65px}
+.live-pane .history[open] summary{padding-bottom:5px}
+.live-pane .history[open] .dates{border-top:1px solid var(--fine)}
+.live-pane .past .tba{display:none}
+.live-pane .none-yet{padding:34px 0;margin:0;text-align:center;border-bottom:1px solid var(--fine)}
+.comic-peek{grid-area:comic;display:block;width:100%}
+.strip-first{display:block;background:#fff;position:relative;overflow:hidden;box-shadow:0 2px 6px #0004}
+.strip-first img{width:100%;height:auto;object-fit:contain;transition:filter .2s}
+.comic-peek .strip-first{outline:1px solid #ffffff35;outline-offset:0;transition:transform .2s}
+.peek-caption{font-size:13px;font-weight:700;line-height:1.25;gap:7px;margin-top:10px}
+.peek-caption>span{color:#ff8070;white-space:nowrap;font-size:12px}
+.peek-caption>strong{font-weight:700}
+.peek-caption .icon:first-child{width:16px;height:16px;color:#ff8070}
+.peek-caption .icon:last-child{width:16px;margin-left:auto;transition:transform .2s}
+.comic-peek:hover,.comic-card:hover h2{color:#ff8172}
+.comic-peek:hover .strip-first{transform:translateY(-3px)}
+.comic-peek:hover .icon:last-child{transform:translateX(2px)}
+.plain-heading{margin:30px 0 15px}
+.show-tabs[role=tablist] a{cursor:pointer}
+.shows:has([role=tablist]) .plain-heading{display:none}
+.show-tabs:not([role=tablist]){display:none}
+/* Standalone comic and collection pages */
+.no-js .comics-site .reader-actions,.no-js .comics-site .lang{display:none}
+.comics-site{min-height:100svh;display:flex;flex-direction:column;background:#0b0d11}
+.comics-site .wrap{max-width:1240px}
+.comic-story .back-list{gap:0}
+.comic-story .back-list .icon{margin-right:8px}
+.book-mast,.book-footer{background:#090b0e}
+.book-mast{border-bottom:1px solid var(--fine)}
+.book-mast .wrap,.book-footer .wrap{justify-content:space-between;gap:24px;min-height:82px}
+.book-mast .logo{width:111px;margin-right:auto}
+.book-mast .text-link,.book-footer .text-link{letter-spacing:.02em}
+.book-mast .lang{padding-left:6px}
+.book-mast .lang:before{display:none}
+.book-footer{margin-top:auto}
+.book-footer .wrap{border-top:1px solid var(--fine)}
+.book-footer .icon:first-child{width:15px;color:var(--red)}
+.series-main{padding:clamp(46px,5.7vw,84px) 0 clamp(60px,6vw,102px)}
+.strip-edition{font:700 15px/1 var(--display);letter-spacing:.15em;color:#c3c8cd}
+.strip-edition b{color:#ff705e;margin-left:5px;font-weight:700}
+.series-main>.strip-edition{display:flex;align-items:center;gap:9px}
+.series-main>.strip-edition:before{content:"";display:inline-block;width:33px;height:2px;background:var(--red)}
+.series-main h1{font:800 clamp(29px,4.1vw,67px)/1.35 var(--jp);letter-spacing:.015em;margin:18px 0 7px}
+html[lang=en] .series-main h1{font:italic 800 clamp(33px,5.8vw,84px)/1.05 var(--display)}
+.series-main>p{color:#c8cbd3;font-size:16px;text-wrap:balance}
+.strip-grid{display:grid;grid-template-columns:1fr 1fr;list-style:none;gap:43px 38px;margin-top:39px}
+.strip-grid li{min-width:0}
+.comic-card{display:block}
+.comic-card .strip-first{aspect-ratio:2.25;display:flex;align-items:center;background:#f8f5ef;transition:transform .2s}
+.comic-card .strip-first img{max-height:100%}
+.comic-card:hover .strip-first{transform:translateY(-4px)}
+.card-name{margin:20px 0 11px;gap:14px}
+.card-name>b{font:italic 800 23px/1 var(--display);color:#ff6b5d}
+.card-name h2{font-size:23px}
+.card-name .icon{margin-left:auto}
+.comic-card p{color:#d7d8db;font-size:14px}
+.card-artist{font-size:13px;color:#b4b7c0}
+.standalone-main{padding:clamp(26px,3.7vw,62px) 0 clamp(52px,5.1vw,93px)}
+/* The homepage reader keeps the band player in place. */
+#comic-reader{width:min(1090px,96vw);max-width:100%;max-height:94vh;max-height:94dvh;scrollbar-gutter:stable;background:#101319;border:1px solid #ffffff3a;overflow-x:hidden}
+#comic-reader::backdrop{background:#02050be8;backdrop-filter:blur(6px)}
+.reader-top{padding:7px 16px 7px 26px;gap:22px;border-bottom:1px solid var(--fine);background:#11141afc;position:sticky;top:0;z-index:4}
+#reader-title{font-size:17px;font-weight:700;margin-right:auto;line-height:1.23}
+.reader-all{min-height:44px;gap:8px;font-weight:700;font-size:14px}
+.reader-all .icon{width:17px}
+.reader-all:hover,.reader-actions button:hover,.pager:hover,.series-link:hover,.transcript summary:hover{color:#ff806d}
+.comic-story{display:grid;align-items:start;justify-content:center;grid-template-columns:minmax(0,1.48fr) minmax(310px,1fr);gap:clamp(26px,4vw,65px);isolation:isolate;scroll-margin-top:0}
+#comic-reader .comic-story{grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);padding:24px;gap:clamp(22px,2.5vw,43px)}
+.strip-media{min-width:0;position:relative}
+.sheet-image{display:block;cursor:zoom-in;overflow-x:auto;overscroll-behavior-x:contain;background:#fff;color:#0b0e12;margin:0 auto;box-shadow:0 6px 36px #0004;scrollbar-color:#616975 #eae7df}
+.strip-media img{width:100%;height:auto;object-fit:contain}
+#comic-reader .sheet-image{max-width:max(399px,calc((94dvh - 114px) * .66667))}
+.strip-side{min-width:0;padding:10px 0 0}
+.strip-title{margin:14px 0 22px;font-size:clamp(26px,2.45vw,40px);letter-spacing:.015em;line-height:1.35}
+html[lang=en] .strip-title{font:italic 800 clamp(35px,3.5vw,54px)/1.12 var(--display);letter-spacing:0}
+.strip-tools{justify-content:space-between;gap:8px;padding:5px 0;border-block:1px solid var(--fine)}
+.pager,.series-link{min-height:44px;gap:9px;font-weight:700;font-size:14px}
+.pager .icon{width:18px}
+.series-link{font:700 14px/1 var(--display);letter-spacing:.06em;color:#c2c6cf}
+.series-link .icon{width:15px}
+.reader-actions{gap:18px 25px;padding:10px 0;flex-wrap:wrap}
+.reader-actions button{gap:8px;font-size:14px;font-weight:600;min-height:44px}
+.reader-actions .icon{width:18px}
+.scale-comic[aria-pressed=false] .icon:nth-child(2),.scale-comic[aria-pressed=false] .reduce,.scale-comic[aria-pressed=true] .icon:first-child,.scale-comic[aria-pressed=true] .expand,.no-js .reader-actions{display:none}
+.copy-manually{padding:11px 8px;border-radius:3px;border:1px solid #b3b5b8;background:#070a10;color:#fff;font:600 16px var(--sans);width:100%;margin:3px 0 14px}
+.share-result{font-size:14px;color:#ffa596}
+.share-result:not(:empty){padding:0 0 10px}
+.transcript{border-block:1px solid var(--fine)}
+.transcript summary{font-size:14px;min-height:50px}
+.transcript summary .icon{width:19px}
+.transcript ol{counter-reset:panels;padding:6px 0 2px;list-style:none;line-height:1.73;font-size:14px;color:#e2e4e9;line-break:strict}
+.transcript li{position:relative;padding-left:32px;counter-increment:panels;margin-bottom:13px}
+.transcript li:before{content:counter(panels,decimal-leading-zero);position:absolute;left:0;top:3px;font:700 16px/1 var(--display);color:#ff796b}
+.at-event{padding:24px 0 19px;border-bottom:1px solid var(--fine)}
+.story-date{font:italic 800 28px/1 var(--display);letter-spacing:.01em}
+.story-date span{font:700 13px/1 var(--display);letter-spacing:.09em;margin-left:9px;color:#bbbfc5}
+.at-event .as-artist{margin:18px 0 4px}
+.at-event h3{font-size:clamp(18px,1.35vw,23px);line-height:1.45}
+.at-event p{font-size:14px;color:#d1d4da;margin:5px 0;line-height:1.6}
+.at-event p.guest-info,.at-event .tba{color:#b4bac6;font-size:13px}
+.show-action{gap:9px 18px;flex-wrap:wrap;margin-top:15px}
+.at-event .event-link{background:var(--hot);color:white;border:0;min-height:44px;padding:0 17px;font-size:14px}
+.at-event .event-link:hover{background:#c82117}
+.sub-info{font-size:13px}
+.back-list{margin-top:12px;color:#d0d2d7;font-size:14px}
+.enlarged .sheet-image{cursor:zoom-out;max-width:100%!important;touch-action:pan-x pan-y pinch-zoom}
+.enlarged .sheet-image img{max-width:none;width:clamp(660px,160%,1024px)}
+@media(min-width:861px){
+  .standalone .strip-media{position:sticky;top:16px}
+  .standalone .sheet-image{max-width:clamp(482px,calc((100svh - 145px)*.66667),745px)}
+  .standalone .comic-story{max-width:1120px;margin-inline:auto}
+  .standalone .strip-side{padding-top:19px}
+  .standalone .comic-story.enlarged,#comic-reader .comic-story.enlarged{grid-template-columns:minmax(0,1024px);gap:18px}
+  .comic-story.enlarged .strip-media{position:static}
+  .comic-story.enlarged .sheet-image img{width:100%}
+  .comic-story.enlarged .strip-side{width:min(680px,100%);margin-inline:auto}
+}
+@media(max-width:1090px){
+  .live-pane .event{grid-template-columns:124px minmax(0,1fr) clamp(197px,24vw,247px);grid-template-areas:"date details comic" "date visit comic";gap:10px 20px}
+  .live-pane .event:not(.has-strip){grid-template-areas:"date details details" "date visit visit"}
+  .live-pane .event-link{justify-self:start;border:0;min-height:39px;padding:0;gap:6px}
+  .live-pane .event-link .icon{color:#ff7262}
+  .live-pane .event h3{font-size:19px}
+  .live-pane .event-date time strong{font-size:36px}
+  .group-day>div{gap:7px}
+  .group-day b{font-size:24px}
+  .strip-grid{gap:35px 25px}
+}
+@media(max-width:860px){
+  .live-pane .event{grid-template-columns:103px minmax(0,1fr) 196px;column-gap:19px}
+  .live-pane .event-date time strong{font-size:32px}
+  .live-pane .event h3{font-size:17px}
+  .live-pane .event p{font-size:13px}
+  .live-pane .event-date time{gap:6px}
+  .live-pane .event-date .group-day time{gap:5px}
+  .group-day>div{gap:5px}
+  .group-day b{font-size:21px}
+  .group-day time span{font-size:10px}
+  .book-mast .wrap,.book-footer .wrap{min-height:67px}
+  .book-mast .logo{width:88px}
+  .book-mast .wrap{gap:20px}
+  .book-mast .text-link{font-size:13px}
+  .comic-story,#comic-reader .comic-story{grid-template-columns:1fr;max-width:640px;margin:auto;gap:0}
+  #comic-reader{max-width:670px}
+  #comic-reader .sheet-image{max-width:100%}
+  .strip-side{padding:24px 8px 5px}
+  #comic-reader .strip-side{padding:0 0 12px}
+  #comic-reader .story-heading{display:none}
+  .standalone-main{padding-top:18px}
+  .reader-actions{padding:5px 0;gap:23px}
+  .strip-title{margin-top:10px}
+  .strip-tools{padding:4px 0}
+  .series-main h1{margin-top:15px}
+}
+@media(max-width:700px){
+  .shows .section-head{margin-bottom:21px;flex-wrap:nowrap;align-items:center}
+  .shows .section-head small{white-space:nowrap}
+  .show-tabs{gap:24px}
+  .show-tabs a{font-size:15px;min-height:55px;padding:12px 0 16px;gap:7px}
+  .show-tabs a:first-child{font-size:19px}
+  .today-mark{font-size:10px;padding:3px 4px}
+  .comics-hub{font-size:13px;gap:6px;padding-bottom:4px;white-space:nowrap}
+  .comics-hub .icon:last-child{display:none}
+  .comics-hub .icon:first-child{width:18px;height:18px}
+  .live-pane .event,.live-pane .event:not(.has-strip){grid-template-areas:"date details" "date visit" "comic comic";grid-template-columns:minmax(75px,20vw) 1fr;gap:5px 14px;align-items:start;padding:25px 0 30px}
+  .live-pane .event:not(.has-strip){grid-template-areas:"date details" "date visit"}
+  .live-pane .event h3{font-size:clamp(17px,4.7vw,22px)}
+  .as-artist{margin-bottom:5px;font-size:14px}
+  .live-pane .event p{font-size:14px}
+  .live-pane .event-date time strong{font-size:clamp(25px,7.3vw,39px)}
+  .live-pane .event-date time small,.group-day small{font-size:13px}
+  .live-pane .event-date time{gap:6px 4px}
+  .event-date{margin-top:3px}
+  .event-date .group-day time{display:flex;flex-direction:row;gap:6px;align-items:baseline}
+  .group-day>div{flex-direction:column;align-items:start;gap:6px;margin-top:9px}
+  .group-day b{font-size:25px}
+  .group-day time span{font-size:11px}
+  .live-pane .event-link{font-size:14px;min-height:39px}
+  .comic-peek{margin-top:7px}
+  .peek-caption{font-size:15px;margin-top:12px;gap:9px}
+  .peek-caption>span{font-size:13px}
+  .peek-caption .icon{width:18px;height:18px}
+  .strip-grid{grid-template-columns:1fr;gap:32px;margin-top:28px}
+  .card-name{margin:13px 0 8px}
+  .card-name h2{font-size:20px}
+  .card-name>b{font-size:21px}
+  .series-main>p{font-size:14px}
+  .comic-card .strip-first{aspect-ratio:auto}
+  .standalone-main{width:100%;padding-top:0}
+  .standalone-main .strip-side{padding:27px var(--side) 4px}
+  #comic-reader{width:100vw;width:100dvw;border:0;border-radius:0;max-height:100dvh;scrollbar-gutter:auto}
+  .reader-top{padding:5px 9px 5px var(--side);gap:15px}
+  .reader-top #reader-title{font-size:16px}
+  .reader-all{font-size:13px;white-space:nowrap;gap:6px}
+  #comic-reader .comic-story{padding:0 0 env(safe-area-inset-bottom);max-width:100%}
+  #comic-reader .strip-side{padding:7px var(--side) 19px}
+  .book-footer .wrap{gap:15px;min-height:82px}
+  .book-footer .text-link{font-size:14px;gap:8px}
+  .book-mast .wrap{gap:17px}
+  .book-mast .text-link{gap:6px}
+  .book-mast .lang{padding:0}
+  .reader-actions{justify-content:space-evenly}
+  .transcript ol{font-size:15px}
+}
+@media(max-width:415px){
+  .shows-tools{gap:8px}
+  .show-tabs{gap:17px}
+  .show-tabs a{font-size:14px;gap:5px}
+  .show-tabs a:first-child{font-size:18px}
+  .comics-hub{font-size:12px;gap:5px}
+  .comics-hub .icon:first-child{width:16px}
+  .shows .section-head small{font-size:11px}
+  .book-mast .wrap{gap:14px}
+}
+@media(max-width:365px){
+  .shows .section-head small b,.today-mark,.comics-hub .icon:first-child{display:none}
+  .show-tabs{gap:15px}
+  .show-tabs a{font-size:13px}
+  .show-tabs a:first-child{font-size:16px}
+  .live-pane .event{column-gap:10px;grid-template-columns:68px 1fr}
+  .live-pane .event-date time strong{font-size:24px}
+  .live-pane .event-date time{column-gap:3px}
+  .book-mast .logo{width:73px}
+  .book-mast .wrap{gap:9px}
+  .book-footer .text-link{font-size:13px}
+  .reader-top{gap:9px}
+  .reader-top #reader-title{font-size:15px}
+  .pager{font-size:13px;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){.comic-peek .strip-first,.comic-card .strip-first,.strip-first img{transition:none}}
