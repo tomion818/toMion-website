@@ -334,10 +334,15 @@ dialog::backdrop{background:#010204d9;backdrop-filter:blur(6px)}
   .queue-btn span{font-size:14px}
   .release h3{font-size:18px}
 }
+@media(min-width:961px) and (max-width:1100px){
+  .topbar{gap:2.8vw}
+  #navigation{gap:2vw}
+  .socials{gap:1px}
+}
 @media(max-width:960px){
   .utilities .socials{display:none}
   .lang:before{display:none}
-  #navigation{gap:3.1vw}
+  #navigation{gap:2.6vw}
   .hero-body{min-height:clamp(474px,55vw,550px)}
   .hero h1{width:35.5vw}
   .tag{font-size:2.27vw}

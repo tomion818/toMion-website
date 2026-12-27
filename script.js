@@ -260,7 +260,7 @@ function trackInfo(){
   picture.parentElement.setAttribute('aria-label',getTitle(active)+translate(' · 試聴リストを開く',' · Choose a preview'));
   if(single)refreshSongPage();
   updateSongLinks();
-  if('mediaSession' in navigator && 'MediaMetadata' in window && audio.readyState) {
+  if('mediaSession' in navigator && 'MediaMetadata' in window && audio.readyState && !$('#anime-watch[open] video')) {
     try{
       navigator.mediaSession.metadata = new MediaMetadata({title:getTitle(active),artist:'toMion',artwork:[{src:picture.src,type:'image/webp'}]});
     }catch{}
@@ -295,7 +295,7 @@ audio.addEventListener('loadedmetadata',()=>{
   trackInfo();
 });
 audio.addEventListener('timeupdate',displayTime);
-audio.addEventListener('play',playingState);
+audio.addEventListener('play',trackInfo);
 audio.addEventListener('pause',playingState);
 audio.addEventListener('ended',()=>{manualPosition=0;displayTime();playingState()});
 audio.addEventListener('error',()=>{$('#play-error').hidden=false;playingState()});
@@ -316,7 +316,15 @@ audio.addEventListener('volumechange',markMute);
 sound.addEventListener('click',()=>{audio.muted=!audio.muted;markMute()});
 if('mediaSession' in navigator){
   for(const [event,action] of [['nexttrack',()=>moveTo(active+1,true)],['previoustrack',()=>moveTo(active-1,true)],['play',play],['pause',()=>audio.pause()]]){
-    try{navigator.mediaSession.setActionHandler(event,action)}catch{}
+    try{
+      navigator.mediaSession.setActionHandler(event,()=>{
+        const movie=$('#anime-watch[open] video');
+        if(!movie){action();return}
+        if(event==='pause')movie.pause();
+        else if(event==='play')movie.play().catch(()=>{});
+        else $('#anime-watch .short-next')?.click();
+      });
+    }catch{}
   }
 }
 function updateLayout(){pin();waveform();arrowState()}
