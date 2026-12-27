@@ -160,6 +160,7 @@ function attachControls(box) {
   bar.hidden = false;
   return true;
 }
+const afterLabels = new WeakMap();
 function updateLabels(base) {
   localize(base);
   for (const box of base.querySelectorAll('.short-player')) {
@@ -168,6 +169,7 @@ function updateLabels(base) {
     setCaptions(box, manualCaptions || lang());
     box.querySelector('.short-url').hidden = true;
     box.querySelector('.short-result').textContent = '';
+    afterLabels.get(box)?.();
   }
 }
 if (standalone) {
@@ -204,6 +206,167 @@ const stopOthers = () => {
   const embed = document.querySelector('details.embed');
   if (embed?.open) embed.open = false;
 };
+function connectAfter(box, movie) {
+  const panel = box.querySelector('.after-song');
+  if (!panel) return;
+  const tracks = JSON.parse(panel.dataset.tracks);
+  const audio = panel.querySelector('.after-audio');
+  const play = panel.querySelector('.after-play');
+  const cover = play.querySelector('img');
+  const action = play.querySelector('small');
+  const title = play.querySelector('strong');
+  const swap = panel.querySelector('.after-swap');
+  const mv = panel.querySelector('.after-mv');
+  const page = panel.querySelector('.after-page');
+  const seek = panel.querySelector('.after-seek');
+  const wave = panel.querySelector('.after-wave');
+  const clock = panel.querySelector('.after-elapsed');
+  const error = panel.querySelector('.after-error');
+  // The movie and its after-song use the same on-page volume and mute controls.
+  const previewSound = panel.querySelector('.after-sound');
+  function syncSound(){
+    const off = movie.muted || movie.volume === 0;
+    if (audio.muted !== off) audio.muted = off;
+    if (audio.volume !== movie.volume) {try { audio.volume = movie.volume } catch {}}
+    previewSound.classList.toggle('is-off',off);
+    previewSound.setAttribute('aria-label', off ? text('試聴のミュートを解除','Unmute preview') : text('試聴をミュート','Mute preview'));
+  }
+  movie.addEventListener('volumechange',syncSound);
+  previewSound.addEventListener('click', () => {
+    if (!movie.volume) {
+      try { movie.volume=1 } catch {}
+      movie.muted=false;
+    } else movie.muted=!movie.muted;
+    syncSound();
+  });
+  const limit = Number(seek.max);
+  let track = tracks[0], pending = 0, attempt = 0;
+  const time = () => audio.ended ? limit : audio.readyState ? Math.min(limit, audio.currentTime) : pending;
+  const progress = () => {
+    const now = time();
+    seek.value = now;
+    clock.textContent = '0:' + String(Math.floor(now)).padStart(2,'0');
+    seek.setAttribute('aria-valuetext', clock.textContent + ' / 0:25');
+    wave.style.setProperty('--heard', now / limit * 100 + '%');
+  };
+  const state = () => {
+    const on = !audio.paused && !audio.ended && !audio.error;
+    play.classList.toggle('is-on', on);
+    const label = on ? text('一時停止','Pause') :
+      time() >= limit ? text('もう一度聴く','Play again') :
+      time() > 0 ? text('続きを聴く','Resume') : text('25秒聴く','Listen for 25s');
+    action.textContent = label;
+    play.setAttribute('aria-label', track[lang()] + ' · ' + label);
+    progress();
+  };
+  const labels = () => {
+    syncSound();
+    title.textContent = track[lang()];
+    page.href = track.page + text(query.has('lang') || track.key === 'english' ? '?lang=ja' : '', '?lang=en');
+    if (swap) swap.querySelector('span').textContent = track === tracks[0]
+      ? text('英語版を聴く','Play in English') : text('日本語版を聴く','Play in Japanese');
+    state();
+  };
+  afterLabels.set(box, labels);
+  function select(next) {
+    track = next;
+    pending = 0;
+    error.hidden = true;
+    cover.src = track.cover;
+    mv.href = track.mv;
+    const path = track.levels.map((level, i) => {
+      const height = 3 + level * .27;
+      return 'M' + (4*i+2) + ' ' + (16-height/2).toFixed(1) + 'v' + height.toFixed(1);
+    }).join('');
+    for (const stroke of wave.querySelectorAll('path')) stroke.setAttribute('d', path);
+    labels();
+  }
+  function listen() {
+    if (panel.hidden || !movie.ended || !box.isConnected) return;
+    stopOthers();
+    syncSound();
+    const id = ++attempt;
+    error.hidden = true;
+    panel.setAttribute('data-after-active', '');
+    if (audio.getAttribute('src') !== track.audio || audio.error) audio.src = track.audio;
+    if (time() >= limit) pending = audio.currentTime = 0;
+    audio.play().catch(err => {
+      if (id !== attempt || err.name === 'AbortError') return;
+      error.hidden = false;
+      state();
+    });
+  }
+  play.addEventListener('click', () => audio.paused ? listen() : audio.pause());
+  swap?.addEventListener('click', () => {
+    audio.pause();
+    select(track === tracks[0] ? tracks[1] : tracks[0]);
+    listen();
+  });
+  // The waveform can be positioned with touch or arrow keys before loading an MP3.
+  seek.addEventListener('input', () => {
+    pending = Number(seek.value);
+    if (audio.readyState) audio.currentTime = pending;
+    state();
+  });
+  panel.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.key.toLowerCase() !== 'k') return;
+    event.preventDefault();
+    if (!event.repeat) play.click();
+  });
+  for (const link of [mv, page]) link.addEventListener('click', () => audio.pause());
+  audio.addEventListener('loadedmetadata', () => {
+    if (pending > 0) audio.currentTime = pending;
+    state();
+  });
+  audio.addEventListener('play', () => {
+    if (panel.hidden || !movie.ended || !box.isConnected) {audio.pause(); return}
+    state();
+    if ('mediaSession' in navigator && 'MediaMetadata' in window) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({title:track[lang()], artist:'toMion', artwork:[{src:cover.src,type:'image/webp'}]});
+      } catch {}
+    }
+  });
+  audio.addEventListener('timeupdate', progress);
+  for (const name of ['pause', 'ended']) audio.addEventListener(name, state);
+  audio.addEventListener('error', () => {
+    if (!panel.hidden && audio.error) {error.hidden = false; state()}
+  });
+
+  // Keep the last frame. Only scroll as far as needed for the controls, inside
+  // the dialog when present. Never pull someone back from elsewhere on the page.
+  const modal = box.closest('dialog');
+  const surface = box.querySelector('.short-surface');
+  const revealPreview = () => {
+    if (panel.hidden || !box.isConnected || document.fullscreenElement || movie.webkitDisplayingFullscreen) return;
+    const frame = surface.getBoundingClientRect();
+    const bottom = modal ? modal.getBoundingClientRect().bottom : window.innerHeight;
+    const top = modal ? modal.querySelector('.dialog-title').getBoundingClientRect().bottom : 0;
+    if (frame.bottom <= top || frame.top >= bottom) return;
+    const shift = panel.getBoundingClientRect().bottom - bottom + 4;
+    if (shift > 0) (modal || window).scrollBy({top:shift, behavior:'instant'});
+  };
+  movie.addEventListener('ended', () => {
+    if (!movie.ended || !box.isConnected || !panel.hidden) return;
+    select(tracks[0]);
+    panel.hidden = false;
+    requestAnimationFrame(revealPreview);
+  });
+  surface.addEventListener('fullscreenchange', revealPreview);
+  movie.addEventListener('webkitendfullscreen', revealPreview);
+  const reset = () => {
+    if (panel.hidden) return;
+    ++attempt;
+    audio.pause();
+    if (audio.hasAttribute('src')) {audio.removeAttribute('src'); audio.load()}
+    panel.hidden = true;
+    panel.removeAttribute('data-after-active');
+    if (modal) modal.scrollTop = 0;
+    else if (surface.getBoundingClientRect().top < 0) surface.scrollIntoView({block:'nearest',behavior:'instant'});
+  };
+  movie.addEventListener('play', reset);
+  movie.addEventListener('seeking', () => {if (!movie.ended) reset()});
+}
 function connect(box) {
   const movie = box.querySelector('video');
   const menu = box.querySelector('.caption-choice');
@@ -212,6 +375,7 @@ function connect(box) {
   const status = box.querySelector('.short-result');
   let timer;
   const framed = attachControls(box);
+  connectAfter(box, movie);
   setCaptions(box, manualCaptions || lang());
   if (movie.textTracks.length) menu.hidden = false;
   menu.addEventListener('change', () => {
@@ -280,8 +444,23 @@ function connect(box) {
 }
 const direct = document.querySelector('.episode-page .short-player');
 if (direct) connect(direct);
+if (standalone && 'mediaSession' in navigator) {
+  for (const name of ['play', 'pause']) {
+    try {
+      navigator.mediaSession.setActionHandler(name, () => {
+        const box = direct || dialog?.querySelector('.short-player');
+        if (!box || !direct && !dialog.open) return;
+        const after = box.querySelector('.after-song[data-after-active]');
+        const media = after ? after.querySelector('audio') : box.querySelector('video');
+        if (name === 'pause') media.pause();
+        else if (media.paused && after) after.querySelector('.after-play').click();
+        else if (media.paused) media.play().catch(() => {});
+      });
+    } catch {}
+  }
+}
 window.addEventListener('pagehide', () => {
-  for (const video of document.querySelectorAll('.short-player video')) video.pause();
+  for (const media of document.querySelectorAll('.short-player video, .after-audio')) media.pause();
 });
 if (!dialog || typeof dialog.showModal !== 'function') return;
 let ownsEntry = false;
@@ -298,8 +477,7 @@ if (standalone) {
   });
 }
 function clearScreen() {
-  const old = screen.querySelector('video');
-  if (old) {
+  for (const old of screen.querySelectorAll('video, .after-audio')) {
     old.pause();
     old.removeAttribute('src');
     old.load();

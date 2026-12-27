@@ -621,11 +621,6 @@ body:has(dialog[open]) .mast{z-index:19}
 @media(min-width:761px){
   .scene:not(:first-child) img{width:66.25%;height:auto;max-height:calc(100% - var(--bar) * .68);top:calc(50% + var(--bar) * .19);transform:translateY(-50%);object-position:50% 44%;mask-image:linear-gradient(transparent,#000 11% 80%,transparent)}
   .scene:not(:first-child):after{background:linear-gradient(90deg,#04080d 33.75%,#04080dca 36%,transparent 47%),linear-gradient(180deg,#04080d77,transparent 20%,transparent 70%,#04080d9e)}
-  .hero:has(.scene:not(:first-child).current) h1{width:min(30vw,580px)}
-  .hero:has(.scene:not(:first-child).current) .tag{font-size:min(1.86vw,36px)}
-  html[lang=en] .hero:has(.scene:not(:first-child).current) .tag{font-size:min(2.12vw,42px)}
-  .hero:has(.scene:not(:first-child).current) .intro{margin-top:1.5%}
-  .hero h1{transition:width .36s}
   .feature-photo img{top:calc(var(--bar) * .48);height:calc(100% - var(--bar) * .48);mask-image:linear-gradient(transparent,#000 9% 95%,transparent)}
 }
 @media(min-width:761px) and (max-width:1150px){
@@ -714,3 +709,71 @@ body:has(dialog[open]) .mast{z-index:19}
   .hero-actions noscript .btn{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.hero h1{transition:none}}
+/* A short push-in on arrival. Only a playing preview keeps the lights moving. */
+.scene {--beam:84 162 255;--rim:252 59 28}
+.scene[data-scene=stage],.scene[data-scene=burning]{--beam:255 133 55;--rim:250 45 28}
+.scene[data-scene=rolling],.scene[data-scene=english]{--beam:255 233 173;--rim:58 203 250}
+.scene[data-scene=double]{--beam:246 39 151;--rim:155 195 255}
+.scene[data-scene=space]{--beam:87 115 243;--rim:163 102 255}
+.scene:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(ellipse 30% 84% at 64% 4%,rgb(var(--beam) / .42),transparent 69%),radial-gradient(ellipse 18% 72% at 92% 28%,rgb(var(--rim) / .39),transparent 74%);mix-blend-mode:screen}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes photo-zoom {from{scale:1}to{scale:1.032}}
+  @keyframes stage-light {from{opacity:.12;translate:-4% -1%}to{opacity:.74;translate:3% 2%}}
+  .scene.current img{animation:photo-zoom 4.8s ease-out both;transform-origin:65% 42%}
+  .scene.current:before{animation:stage-light 2.35s ease-in-out 2 alternate both}
+  .playing .scene.current img{animation:photo-zoom 12.4s ease-in-out alternate infinite}
+  .playing .scene.current:before{animation:stage-light 4.6s ease-in-out alternate infinite}
+  .out-of-view .scene.current img{animation-play-state:paused}
+  .out-of-view .scene.current:before{animation-play-state:paused}
+}
+.deck-progress{position:relative}
+#preview-finish{position:absolute;inset:0;display:flex;justify-content:center;align-items:center}
+.finished .seek{visibility:hidden}
+.watch-full{display:inline-flex;justify-content:center;align-items:center;gap:10px;background:var(--hot);color:white;font:700 14px/1.2 var(--sans);letter-spacing:.03em;min-height:42px;padding:0 19px;border-radius:4px;transition:background .18s;white-space:nowrap}
+.watch-full:hover{background:#be2617}
+.watch-full .icon:first-child{width:22px;height:22px}
+.watch-full .icon:last-child{height:16px;width:16px}
+html[lang=ja] #deck #playing-badge{font-family:var(--sans);font-weight:700;letter-spacing:.065em}
+html[lang=ja] .playing #deck #playing-badge{font-family:var(--display);letter-spacing:.14em}
+.hero-listen{min-width:max-content}
+@media(min-width:761px){
+  .scene:not(:first-child):after{background:linear-gradient(90deg,#04080d 33.75%,#04080dbf 38%,transparent 50%),linear-gradient(180deg,#04080d77,transparent 20%,transparent 70%,#04080d9e)}
+}
+@media(min-width:761px){
+  .hero-actions .hero-listen{min-width:clamp(171px,14.5vw,238px);padding-inline:17px}
+  .hero-actions .hero-video{min-width:clamp(145px,12vw,195px);padding-inline:14px}
+}
+@media(min-width:761px) and (max-width:960px){
+  .hero-actions .hero-listen{min-width:153px;padding-inline:11px}
+  .hero-actions .hero-video{min-width:117px;padding-inline:10px}
+  html:lang(en) .hero-actions .btn{font-size:14px}
+  .watch-full{font-size:13px;gap:7px;padding:0 9px}
+}
+@media(max-width:760px){
+  .scene:before{background:radial-gradient(ellipse 36% 47% at 39% 14%,rgb(var(--beam) / .36),transparent 69%),radial-gradient(ellipse 21% 40% at 90% 21%,rgb(var(--rim) / .42),transparent 72%)}
+  .deck-progress{grid-area:seek}
+  .watch-full{width:100%;min-height:37px}
+  .docked .watch-full{min-height:30px;font-size:13px}
+  .hero-actions .hero-listen{width:min(47vw,185px);padding-inline:5px;gap:7px}
+  .hero-actions .hero-video{width:min(40vw,156px);padding-inline:4px;gap:7px}
+}
+@media(max-width:520px){#preview-finish{right:38px}}
+@media(max-width:374px){
+  .hero-actions .btn,.hero-actions .hero-listen,html:lang(en) .hero-actions .btn{font-size:13px;gap:5px}
+  .hero-actions .icon{width:16px;height:16px}
+  .hero-actions{gap:8px}
+}
+@media(max-width:340px){
+  .hero-actions .btn,.hero-actions .hero-listen{font-size:12px}
+  .hero-actions .hero-video{width:38vw}
+  #playing-badge{font-size:10px}
+}
+/* Every portrait opens a real page and has a visible text affordance. */
+.profile-link{height:100%;display:flex;flex-direction:column}
+.profile-link p{margin-bottom:14px}
+.profile-link:is(:hover,:focus-visible) img{transform:scale(1.045)}
+.go-profile{margin-top:auto;border-top:1px solid var(--fine);min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;font:700 14px/1.5 var(--sans);letter-spacing:.04em}
+.go-profile .icon{width:20px;height:20px;color:#ff685a;transition:transform .2s}
+.profile-link:is(:hover,:focus-visible) .go-profile{color:#ff7969}
+.profile-link:is(:hover,:focus-visible) .go-profile .icon{transform:translateX(3px)}
+@media(prefers-reduced-motion:reduce){.profile-link:is(:hover,:focus-visible) img,.profile-link:is(:hover,:focus-visible) .icon{transform:none}}

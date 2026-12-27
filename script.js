@@ -41,8 +41,20 @@ document.addEventListener('keydown', e => {
   else if (document.activeElement === first && e.shiftKey) { e.preventDefault(); menu.focus(); }
 });
 mob.addEventListener('change', () => {menuState(false); updateLayout()});
+let syncScene = () => {};
 if (!single) {
 const slides = all('.scene');
+$('.slide-count i').style.width=(100/slides.length)+'%';
+syncScene = () => {
+  const target=slides.findIndex(el=>el.dataset.scene===tracks[active].key);
+  if(target>=0 && target!==slide) changePhoto(target);
+};
+if ('IntersectionObserver' in window) {
+  const sceneObserver = new IntersectionObserver(([entry])=>{
+    entry.target.classList.toggle('out-of-view',!entry.isIntersecting);
+  });
+  sceneObserver.observe($('.hero'));
+}
 function changePhoto(n) {
   slide = (n+slides.length)%slides.length;
   const image = $('img',slides[slide]);
@@ -57,7 +69,7 @@ function changePhoto(n) {
   };
   if (image.dataset.src && !image.getAttribute('src')) {
     image.onload=reveal;
-    image.onerror=()=>{image.removeAttribute('src'); changePhoto(0)};
+    image.onerror=()=>{image.removeAttribute('src'); if (image === $('img',slides[slide])) changePhoto(0)};
     image.src=image.dataset.src;
   } else if(image.complete) reveal(); else image.onload=reveal;
 }
@@ -234,9 +246,12 @@ function displayTime(){
 function playingState(){
   const yes=!audio.paused&&!audio.ended;
   document.body.classList.toggle('playing',yes);
-  $('#playing-badge').textContent=yes?'NOW PLAYING':'TRACK PREVIEW';
-  playcopy.textContent=yes?translate('一時停止','Pause'):translate('今すぐ聴く','Listen now');
-  const playback=translate(yes?'試聴を一時停止':'試聴を再生',yes?'Pause preview':'Play preview');
+  const complete = audio.ended && !seekDrag && !audio.error;
+  $('#preview-finish').hidden=!complete;
+  hud.classList.toggle('finished',complete);
+  $('#playing-badge').textContent=yes?'NOW PLAYING':complete?translate('試聴終了','PREVIEW ENDED'):translate('全5曲・各25秒','5 TRACKS · 25s');
+  playcopy.textContent=yes?translate('一時停止','Pause'):complete?translate('もう一度聴く','Play again'):translate('25秒聴いてみる','Listen for 25s');
+  const playback=complete?translate('もう一度聴く','Play again'):translate(yes?'試聴を一時停止':'試聴を再生',yes?'Pause preview':'Play preview');
   $('.round-play').setAttribute('aria-label',playback);
   $('.hero-listen').setAttribute('aria-label',getTitle(active)+' · '+playcopy.textContent);
   all('[data-choose]').forEach((row,i)=>{
@@ -254,7 +269,7 @@ function trackInfo(){
   all('[data-current-video]').forEach(a=>{
     a.href=watchUrl(active);
     a.dataset.watch=active;
-    a.setAttribute('aria-label',getTitle(active)+translate(' のMVを見る',' · Watch music video'));
+    a.setAttribute('aria-label',getTitle(active)+(a.classList.contains('watch-full') ? translate(' のフルMVを見る',' · Watch full video') : translate(' のMVを見る',' · Watch music video')));
   });
   picture.parentElement.title = getTitle(active);
   picture.parentElement.setAttribute('aria-label',getTitle(active)+translate(' · 試聴リストを開く',' · Choose a preview'));
@@ -268,6 +283,7 @@ function trackInfo(){
   playingState();
 }
 function play(){
+  for(const sample of all('.after-audio')) if(!sample.paused)sample.pause();
   if(spotify?.open) spotify.open=false;
   if(watch.open) watch.close();
   if(audio.ended || manualPosition>=25)manualPosition=audio.currentTime=0;
@@ -280,7 +296,7 @@ function moveTo(value,start){
   audio.src=root+'audio/'+tracks[active].key+'.mp3';
   $('#play-error').hidden=true;
   seekDrag=false;
-  trackInfo();waveform();
+  syncScene();trackInfo();waveform();
   if(start)play();
 }
 for(const btn of all('.listen-toggle'))btn.onclick=togglePlayback;
@@ -295,7 +311,7 @@ audio.addEventListener('loadedmetadata',()=>{
   trackInfo();
 });
 audio.addEventListener('timeupdate',displayTime);
-audio.addEventListener('play',trackInfo);
+audio.addEventListener('play',()=>{syncScene();trackInfo()});
 audio.addEventListener('pause',playingState);
 audio.addEventListener('ended',()=>{manualPosition=0;displayTime();playingState()});
 audio.addEventListener('error',()=>{$('#play-error').hidden=false;playingState()});
@@ -305,7 +321,8 @@ range.oninput=()=>{
   if(audio.readyState) audio.currentTime=manualPosition;
   displayTime();
 };
-range.onchange = range.onpointercancel = range.onblur = ()=>{seekDrag=false;displayTime()};
+range.onchange = range.onpointercancel = range.onblur = ()=>{seekDrag=false;displayTime();playingState()};
+audio.addEventListener('seeked',playingState);
 const sound=$('#sound');
 function markMute(){
   $('use',sound).setAttribute('href',audio.muted?'#i-mute':'#i-volume');
@@ -320,6 +337,9 @@ if('mediaSession' in navigator){
       navigator.mediaSession.setActionHandler(event,()=>{
         const movie=$('#anime-watch[open] video');
         if(!movie){action();return}
+        const after=$('#anime-watch[open] .after-song[data-after-active] .after-audio');
+        if(after && event==='play'){if(after.paused)after.closest('.after-song').querySelector('.after-play').click();return}
+        if(after && event==='pause'){after.pause();return}
         if(event==='pause')movie.pause();
         else if(event==='play')movie.play().catch(()=>{});
         else $('#anime-watch .short-next')?.click();
@@ -328,6 +348,7 @@ if('mediaSession' in navigator){
   }
 }
 function updateLayout(){pin();waveform();arrowState()}
+window.addEventListener('pagehide',()=>audio.pause());
 window.addEventListener('resize',updateLayout);
 document.fonts?.ready.then(updateLayout);
 function openSheet(dialog){
@@ -386,6 +407,12 @@ function switchLanguage(code) {
   all('[data-ja]').forEach(n=>n.setAttribute('aria-label',n.dataset[code]));
   all('[data-alt]').forEach(n=>{n.dataset.orig ||= n.alt;n.alt=code==='ja'?n.dataset.orig:n.dataset.alt});
   $('.lang').setAttribute('aria-pressed',String(code==='en'));
+  const locale=code==='en'?'?lang=en':query.has('lang')?'?lang=ja':'';
+  for(const a of all('.profile-link[data-member]')) a.href='members/'+a.dataset.member+'/'+locale;
+  for(const a of all('.song-page')) {
+    const path=a.getAttribute('href').split('?')[0];
+    a.href=path+(locale|| (path.endsWith('/rolling-story-en/')?'?lang=ja':''));
+  }
   document.title=translate('toMion（トミオン） | OFFICIAL SITE','toMion | Official Site');
   trackInfo();markMute();refreshCalendar();updateLayout();
 }

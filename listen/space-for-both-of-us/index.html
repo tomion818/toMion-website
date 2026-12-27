@@ -23,9 +23,9 @@
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
   <link rel="apple-touch-icon" href="../../images/touch.png">
   <link rel="preload" as="font" href="../../fonts/condensed-700.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=20261227.7">
+  <link rel="stylesheet" href="../../style.css?v=20261227.11">
   <script>document.documentElement.className="js"</script>
-  <script defer src="../../script.js?v=20261227.7"></script>
+  <script defer src="../../script.js?v=20261227.11"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicRecording","name":"Space For Both Of Us","alternateName":"Space For Both Of Us","byArtist":{"@type":"MusicGroup","name":"toMion","url":"https://tomion.netlify.app/"},"url":"https://tomion.netlify.app/listen/space-for-both-of-us/","image":"https://tomion.netlify.app/images/card-space.jpg","sameAs":"https://www.youtube.com/watch?v=9h_3sSmlVjE"}</script>
 </head>
 <body class="song-view">
@@ -50,7 +50,7 @@
         <div class="feature-cap"><b>toMion</b><span></span> TRACK <em id="feature-num">04</em> / 05</div>
         <h1 id="feature-name">Space For Both Of Us</h1>
         <div class="hero-actions">
-          <button class="btn accent listen-toggle hero-listen" type="button"><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-play"/></svg><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-pause"/></svg><span class="listen-copy"><span data-l="ja">今すぐ聴く</span><span data-l="en">Listen now</span></span></button>
+          <button class="btn accent listen-toggle hero-listen" type="button"><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-play"/></svg><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-pause"/></svg><span class="listen-copy"><span data-l="ja">25秒聴いてみる</span><span data-l="en">Listen for 25s</span></span></button>
           <a class="btn secondary hero-video" href="https://www.youtube.com/watch?v=9h_3sSmlVjE" target="_blank" rel="noopener noreferrer" data-current-video data-watch="3"><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-yt"/></svg><span data-l="ja">フルMVを見る</span><span data-l="en">Full video</span></a>
         </div>
         <div class="copy-wrap">
@@ -65,14 +65,14 @@
         <div class="wrap deck-inner">
           <button type="button" class="selected" data-queue aria-haspopup="dialog" aria-label="5曲の試聴リストを開く" data-ja="5曲の試聴リストを開く" data-en="Choose a song preview">
             <img id="thumb" class="thumb" src="../../images/space-xs.webp" width="64" height="64" alt="">
-            <span class="track-meta"><span class="track-label"><i class="eq" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span id="playing-badge">TRACK PREVIEW</span></span><strong id="track-title" aria-live="polite">Space For Both Of Us</strong></span>
+            <span class="track-meta"><span class="track-label"><i class="eq" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span id="playing-badge"><span data-l="ja">全5曲・各25秒</span><span data-l="en">5 TRACKS · 25s</span></span></span><strong id="track-title" aria-live="polite">Space For Both Of Us</strong></span>
           </button>
           <div class="transport">
             <button class="icon-btn" type="button" id="back" aria-label="前の曲" data-ja="前の曲" data-en="Previous song"><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-prev"/></svg></button>
             <button type="button" class="listen-toggle round-play" aria-label="試聴を再生" data-ja="試聴を再生" data-en="Play preview"><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-play"/></svg><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-pause"/></svg></button>
             <button class="icon-btn" type="button" id="forward" aria-label="次の曲" data-ja="次の曲" data-en="Next song"><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
           </div>
-          <div class="seek">
+          <div class="deck-progress"><div class="seek">
             <span id="elapsed">0:00</span>
             <div class="soundwave">
               <div class="bars" aria-hidden="true"></div>
@@ -80,6 +80,9 @@
             </div>
             <span>0:25</span>
           </div>
+          <div id="preview-finish" role="status" hidden>
+            <a class="watch-full" href="https://www.youtube.com/watch?v=4MtoioPjkzU" target="_blank" rel="noopener noreferrer" data-current-video data-watch="0"><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-yt"/></svg><span data-l="ja">フルMVを見る</span><span data-l="en">Watch full video</span><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-right"/></svg></a>
+          </div></div>
           <div class="deck-end">
             <button class="icon-btn" type="button" id="sound" aria-label="ミュート" data-ja="ミュート" data-en="Mute"><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-volume"/></svg></button>
             <span class="divider"></span>
