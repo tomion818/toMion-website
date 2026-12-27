@@ -16,14 +16,149 @@ const localize = base => {
   }
 };
 let manualCaptions;
+// Let the browser time WebVTT, but keep each line on the same baseline in the picture.
+// Native video fullscreen and picture-in-picture use the platform's own text tracks.
+function drawCaptions(box) {
+  const output = box.querySelector('.short-caption');
+  if (!output) return;
+  const movie = box.querySelector('video');
+  const code = box.querySelector('.caption-choice').value;
+  const track = Array.from(movie.textTracks).find(t => t.mode === 'hidden' && t.language === code);
+  const line = track && !movie.ended ? Array.from(track.activeCues || [], c => c.text).join(' ') : '';
+  if (line !== output.textContent) output.textContent = line;
+  output.hidden = !line;
+  if (line && output.lang !== code) output.lang = code;
+}
 function setCaptions(box, choice) {
   const movie = box.querySelector('video');
   const menu = box.querySelector('.caption-choice');
+  const inPage = box.classList.contains('fixed-cues') && !box.classList.contains('system-video');
+  menu.value = choice;
   for (const track of movie.textTracks) {
-    const mode = track.language === choice ? 'showing' : 'disabled';
+    const mode = track.language === choice ? (inPage ? 'hidden' : 'showing') : 'disabled';
     if (track.mode !== mode) track.mode = mode;
   }
-  menu.value = choice;
+  drawCaptions(box);
+}
+let soundOn = true, volume = 1;
+function attachControls(box) {
+  const movie = box.querySelector('video');
+  const surface = box.querySelector('.short-surface');
+  const bar = box.querySelector('.film-bar');
+  if (!surface || !bar || !movie.textTracks?.length || !movie.textTracks[0].addEventListener) return false;
+  const toggle = bar.querySelector('.film-toggle');
+  const sound = bar.querySelector('.film-sound');
+  const full = bar.querySelector('.film-full');
+  const level = bar.querySelector('.film-volume');
+  const pos = bar.querySelector('.film-seek');
+  const elapsed = bar.querySelector('.film-elapsed');
+  const total = bar.querySelector('.film-length').textContent;
+  const labelButton = (btn, ja, en) => {
+    btn.dataset.ja = ja;
+    btn.dataset.en = en;
+    btn.setAttribute('aria-label', text(ja, en));
+  };
+  const showTrack = () => drawCaptions(box);
+  for (const track of movie.textTracks) track.addEventListener('cuechange', showTrack);
+  for (const track of movie.querySelectorAll('track')) track.addEventListener('load', showTrack);
+  for (const name of ['loadeddata','seeked','playing','ended','emptied']) movie.addEventListener(name, showTrack);
+  const update = () => {
+    const v = movie.currentTime || 0;
+    const sec = Math.floor(v);
+    elapsed.textContent = movie.ended ? total : Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    pos.value = v;
+    pos.style.setProperty('--fill', Math.min(100, 100 * v / Number(pos.max)) + '%');
+    pos.setAttribute('aria-valuetext', elapsed.textContent + ' / ' + total);
+    pos.disabled = !movie.readyState;
+    showTrack();
+  };
+  const playback = () => {
+    const on = !movie.paused && !movie.ended;
+    toggle.classList.toggle('is-on',on);
+    if (on) labelButton(toggle,'一時停止','Pause');
+    else if (movie.ended) labelButton(toggle,'もう一度再生','Replay');
+    else labelButton(toggle,'再生','Play');
+    update();
+  };
+  const volumeState = () => {
+    soundOn = !movie.muted;
+    volume = movie.volume;
+    const muted = !soundOn || !volume;
+    sound.classList.toggle('is-off',muted);
+    level.value = muted ? 0 : volume;
+    level.style.setProperty('--fill', (Number(level.value)*100) + '%');
+    if (muted) labelButton(sound,'ミュート解除','Unmute');
+    else labelButton(sound,'ミュート','Mute');
+  };
+  const flip = () => {
+    if (movie.paused || movie.ended) movie.play().catch(() => {});
+    else movie.pause();
+  };
+  const toggleMute = () => {
+    if (!movie.volume) {
+      movie.volume = 1;
+      movie.muted = false;
+    } else movie.muted = !movie.muted;
+  };
+  const usingFullscreen = () => document.fullscreenElement === surface || document.webkitFullscreenElement === surface;
+  const syncFull = () => {
+    full.classList.toggle('is-full',usingFullscreen());
+    if (usingFullscreen()) labelButton(full,'全画面表示を終了','Exit fullscreen');
+    else labelButton(full,'全画面表示','Fullscreen');
+  };
+  const useSystem = on => {
+    box.classList.toggle('system-video',on);
+    setCaptions(box, box.querySelector('.caption-choice').value);
+  };
+  const expand = async () => {
+    try {
+      if (usingFullscreen()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else if (surface.requestFullscreen && document.fullscreenEnabled) await surface.requestFullscreen();
+      else if (movie.webkitEnterFullscreen) movie.webkitEnterFullscreen();
+      else if (surface.webkitRequestFullscreen) surface.webkitRequestFullscreen();
+    } catch {
+      try {movie.webkitEnterFullscreen?.()} catch {}
+    }
+  };
+  full.hidden = !((surface.requestFullscreen && document.fullscreenEnabled) || movie.webkitEnterFullscreen || surface.webkitRequestFullscreen);
+  surface.addEventListener('fullscreenchange',syncFull);
+  surface.addEventListener('webkitfullscreenchange',syncFull);
+  for (const name of ['webkitbeginfullscreen','enterpictureinpicture']) movie.addEventListener(name, () => useSystem(true));
+  for (const name of ['webkitendfullscreen','leavepictureinpicture']) movie.addEventListener(name, () => useSystem(false));
+  full.addEventListener('click', expand);
+  toggle.addEventListener('click', flip);
+  movie.addEventListener('click', flip);
+  sound.addEventListener('click', toggleMute);
+  level.addEventListener('input', () => {
+    try {movie.volume = Number(level.value)} catch {}
+    movie.muted = level.value === '0';
+    volumeState();
+  });
+  pos.addEventListener('input', () => {if (movie.readyState) movie.currentTime = Number(pos.value)});
+  for (const name of ['play','pause','ended','loadedmetadata']) movie.addEventListener(name,playback);
+  movie.addEventListener('timeupdate', update);
+  movie.addEventListener('volumechange',volumeState);
+  surface.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target.tagName === 'INPUT') return;
+    const key = event.key.toLowerCase();
+    if (key === 'k' || (event.target === movie && (key === ' ' || key === 'enter'))) flip();
+    else if (key === 'f' && !full.hidden) expand();
+    else if (key === 'm') toggleMute();
+    else if ((key === 'arrowleft' || key === 'arrowright') && movie.readyState)
+      movie.currentTime = Math.max(0, Math.min(movie.duration, movie.currentTime + (key === 'arrowleft' ? -2 : 2)));
+    else return;
+    event.preventDefault();
+  });
+  movie.muted = !soundOn;
+  if (volume !== 1) {try {movie.volume = volume} catch {}}
+  volumeState();
+  playback();
+  syncFull();
+  box.classList.add('fixed-cues');
+  movie.controls = false;
+  movie.tabIndex = 0;
+  bar.hidden = false;
+  return true;
 }
 function updateLabels(base) {
   localize(base);
@@ -76,6 +211,7 @@ function connect(box) {
   const field = box.querySelector('.short-url');
   const status = box.querySelector('.short-result');
   let timer;
+  const framed = attachControls(box);
   setCaptions(box, manualCaptions || lang());
   if (movie.textTracks.length) menu.hidden = false;
   menu.addEventListener('change', () => {
@@ -83,6 +219,7 @@ function connect(box) {
     setCaptions(box, menu.value);
   });
   movie.textTracks.addEventListener('change', () => {
+    if (framed && !box.classList.contains('system-video')) return;
     const choice = Array.from(movie.textTracks).find(t => t.mode === 'showing')?.language || 'off';
     if (menu.value !== choice && movie.readyState) {
       manualCaptions = choice;
@@ -93,16 +230,19 @@ function connect(box) {
   const start = box.querySelector('.short-start');
   const reveal = () => {
     start.hidden = true;
-    movie.controls = true;
+    movie.controls = !framed;
+    if (framed) box.querySelector('.film-bar').hidden = false;
   };
   if (box.closest('.episode-page') && !movie.error && movie.paused && movie.currentTime === 0) {
     start.hidden = false;
     movie.controls = false;
+    if (framed) box.querySelector('.film-bar').hidden = true;
     start.addEventListener('click', () => {
       reveal();
       movie.focus({preventScroll:true});
-      const rect = movie.getBoundingClientRect();
-      if (rect.top < 0 || rect.bottom > window.innerHeight) movie.scrollIntoView({block:'center',behavior:'instant'});
+      const view = box.querySelector('.short-surface') || movie;
+      const rect = view.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) view.scrollIntoView({block:'center',behavior:'instant'});
       movie.play().catch(() => {});
     });
     movie.addEventListener('play', reveal, {once:true});

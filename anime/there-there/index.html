@@ -25,8 +25,8 @@
   <script>document.documentElement.className="js"</script>
   <link rel="stylesheet" href="../../style.css?v=20261227.7">
   <link rel="stylesheet" href="../../comics.css?v=20261227.7">
-  <link rel="stylesheet" href="../../shorts.css?v=20261227.7">
-  <script defer src="../../shorts.js?v=20261227.7"></script>
+  <link rel="stylesheet" href="../../shorts.css?v=20261227.8">
+  <script defer src="../../shorts.js?v=20261227.8"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"よしよし | toMion","alternateName":"There, There","url":"https://tomion.netlify.app/anime/there-there/","description":"フラれたドラマーを、ギタリストが慰めてみた。","thumbnailUrl":"https://tomion.netlify.app/anime/there-there/poster.jpg","contentUrl":"https://tomion.netlify.app/anime/there-there/film.mp4","uploadDate":"2026-12-27","duration":"PT15S","inLanguage":"ja","caption":["ja","en"],"creator":{"@type":"MusicGroup","name":"toMion","url":"https://tomion.netlify.app/"},"image":"https://tomion.netlify.app/anime/there-there/poster.jpg"}</script>
 </head>
 <body class="short-site">
@@ -40,13 +40,25 @@
         <div class="episode-kicker">SHORT ANIME <b>/</b> <span data-l="ja">4コマアニメ</span><span data-l="en">FROM THE COMIC</span></div>
         <h1><span data-l="ja">よしよし</span><span data-l="en">There, There</span></h1>
         <div class="short-player" data-episode="there-there" data-page="https://tomion.netlify.app/anime/there-there/">
+      <div class="short-surface">
       <div class="short-canvas">
       <video playsinline controls preload="none" width="1280" height="720" aria-label="よしよし 本編" data-ja="よしよし 本編" data-en="There, There · full short" src="../../anime/there-there/film.mp4" poster="../../anime/there-there/poster.jpg">
-        <track label="日本語" srclang="ja" kind="captions" src="../../anime/there-there/ja.vtt" default>
-        <track label="English" srclang="en" kind="captions" src="../../anime/there-there/en.vtt">
+        <track label="日本語" srclang="ja" kind="captions" src="../../anime/there-there/ja.vtt?v=20261227.8" default>
+        <track label="English" srclang="en" kind="captions" src="../../anime/there-there/en.vtt?v=20261227.8">
         <a href="../../anime/there-there/film.mp4"><span data-l="ja">動画ファイルを開く</span><span data-l="en">Open the video</span></a>
       </video>
+      <div class="short-caption" aria-hidden="true" hidden></div>
       <button type="button" class="short-start" hidden aria-label="よしよしを再生" data-ja="よしよしを再生" data-en="Play There, There"><span><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-play"/></svg><span data-l="ja">本編を再生</span><span data-l="en">Play</span><b>0:15</b></span></button>
+      </div>
+      <div class="film-bar" role="group" aria-label="動画の操作" data-ja="動画の操作" data-en="Video controls" hidden>
+        <button class="film-toggle" type="button" aria-label="再生" data-ja="再生" data-en="Play"><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-play"/></svg><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-pause"/></svg></button>
+        <span class="film-elapsed">0:00</span>
+        <input class="film-seek" type="range" min="0" max="15" value="0" step="0.01" aria-label="動画の再生位置" data-ja="動画の再生位置" data-en="Video position">
+        <span class="film-length">0:15</span>
+        <button class="film-sound" type="button" aria-label="ミュート" data-ja="ミュート" data-en="Mute"><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-volume"/></svg><svg class="icon " width="24" height="24" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-mute"/></svg></button>
+        <input class="film-volume" type="range" min="0" max="1" value="1" step="0.05" aria-label="動画の音量" data-ja="動画の音量" data-en="Video volume">
+        <button class="film-full" type="button" aria-label="全画面表示" data-ja="全画面表示" data-en="Fullscreen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg></button>
+      </div>
       </div>
       <div role="status" class="short-error" hidden><span data-l="ja">動画を読み込めませんでした。</span><span data-l="en">Video unavailable.</span> <a href="../../anime/there-there/film.mp4"><span data-l="ja">本編を直接開く</span><span data-l="en">Open video file</span></a></div>
       <div class="short-tools">
