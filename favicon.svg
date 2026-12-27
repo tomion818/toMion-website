@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#101014"/><text x="9" y="46" font-family="Arial,sans-serif" font-weight="900" font-size="43" fill="#b79aff">tM</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<title>toMion</title>
+<rect width="100" height="100" rx="16" fill="#080b11"/>
+<g fill="#fff">
+  <path d="M7 36 21 33 27 18 39 14 34 30 47 27 43 38 30 41 23 62 37 56 32 68 16 74 10 70 17 44 4 47Z"/>
+  <path d="M29 78 45 24 56 19 63 43 84 15 94 12 84 70 72 72 77 41 58 64 52 42 41 75Z"/>
+</g>
+<path fill="#ff3726" d="M11 88Q35 76 92 73L78 77 86 77Q48 80 11 88Z"/>
+</svg>
